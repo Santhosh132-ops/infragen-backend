@@ -1,67 +1,91 @@
-InfraGen Backend ⚙️
-This repository contains the serverless backend for InfraGen, an AI-powered tool that converts natural language descriptions into production-ready Terraform code.
+# InfraGen Backend ⚙️
 
-This backend is built on AWS Lambda and uses the Google Gemini API to power its code generation capabilities.
+Welcome to the backend repository for **InfraGen**! This is the engine room for our AI-powered tool that magically transforms plain English into production-ready Terraform code.
 
-Features
-Serverless Architecture: Built entirely on AWS Lambda, ensuring infinite scalability and zero idle costs.
+This project is a modern, serverless application built on AWS that uses the Google Gemini API as its core intelligence.
 
-AI-Powered Code Generation: Leverages the Google Gemini 1.5 Flash model to understand user prompts and generate high-quality Terraform code.
+> **Note:** This repository contains only the backend Lambda function. The frontend code can be found in the `infragen-frontend` repository.
 
-Secure by Design: API keys are securely stored using AWS Secrets Manager and are never hardcoded.
+## ✨ Core Features
 
-Focused Logic: Includes a "guardrail" to ensure the AI only responds to requests related to cloud infrastructure.
+* **🤖 AI-Powered Code Generation:** Leverages the powerful Google Gemini 1.5 Flash model to understand complex user prompts and generate high-quality, best-practice Terraform code.
 
-CORS Enabled: The API is configured via Amazon API Gateway to allow requests from the web frontend.
+* **🚀 Fully Serverless:** Built entirely on AWS Lambda, which means it scales automatically to handle any load and you pay nothing when it's not in use.
 
-Tech Stack
-Compute: AWS Lambda (Python 3.13 Runtime)
+* **🔒 Secure by Design:** Follows cloud security best practices by storing sensitive API keys in AWS Secrets Manager, completely separate from the application code.
 
-API: Amazon API Gateway (HTTP API)
+* **🎯 Focused & Intelligent:** Includes a "guardrail" in the AI prompt to ensure it remains a specialized infrastructure tool, politely declining off-topic requests.
 
-AI Model: Google Gemini 1.5 Flash API
+* **🌐 Web-Ready:** The API is exposed via Amazon API Gateway with CORS pre-configured, ready to be connected to any web frontend.
 
-Security: AWS Secrets Manager
+## 🛠️ Technology Stack
 
-Dependencies: boto3, google-generativeai
+| Category | Technology | Purpose | 
+ | ----- | ----- | ----- | 
+| **Compute** | AWS Lambda (Python 3.13) | Serverless function execution | 
+| **API Layer** | Amazon API Gateway | Manages and exposes the public API endpoint | 
+| **AI Model** | Google Gemini 1.5 Flash | Natural language processing & code generation | 
+| **Security** | AWS Secrets Manager | Secure storage of the Gemini API Key | 
+| **Libs** | `boto3`, `google-generativeai` | AWS SDK and Google AI SDK for Python | 
 
-Setup and Deployment
-Prerequisites
-An AWS Account
+## 🚀 Getting Started: Deployment Guide
 
-A Google Gemini API Key
+Follow these steps to deploy your own instance of the InfraGen backend.
 
-Python 3.11+ installed locally
+### Prerequisites
 
-Docker Desktop installed locally
+* ✅ An **AWS Account** with appropriate permissions.
 
-Deployment Steps
-Store API Key: Store your Google Gemini API key in AWS Secrets Manager with the secret name GeminiAPIKey.
+* 🔑 A **Google Gemini API Key** from Google AI Studio.
 
-Build Dependencies: Run the following Docker command in the project root to build the Python packages for the correct Linux environment:
+* 🐍 **Python 3.11+** installed on your local machine.
 
-docker run --platform linux/amd64 --rm --entrypoint /bin/sh -v "$(pwd)":/var/task public.ecr.aws/lambda/python:3.13 -c "pip install -r requirements.txt -t ./packages && chmod -R 755 ./packages"
+* 🐳 **Docker Desktop** installed and running.
 
-Create Deployment Package: Create a .zip file containing the app.py script and the packages/ directory.
+### Deployment Steps
 
-zip -r lambda_final.zip app.py packages/
+1. **Secure Your API Key**
 
-Deploy to Lambda:
+   * Navigate to **AWS Secrets Manager**.
 
-Create a new Python 3.13 Lambda function in the AWS Console.
+   * Store your Google Gemini API key as a new secret with the name `GeminiAPIKey`.
 
-Attach a policy to its IAM role that allows secretsmanager:GetSecretValue.
+2. **Build Local Dependencies**
 
-Set an environment variable SECRET_NAME to GeminiAPIKey.
+   * This is a crucial step to ensure your Python libraries are compatible with the Lambda Linux environment. Run this command from the project's root directory:
 
-Set the handler to app.lambda_handler.
+   ```
+   docker run --platform linux/amd64 --rm --entrypoint /bin/sh -v "$(pwd)":/var/task public.ecr.aws/lambda/python:3.13 -c "pip install -r requirements.txt -t ./packages && chmod -R 755 ./packages"
+   
+   ```
 
-Upload the lambda_final.zip package.
+3. **Create the Deployment Package**
 
-Create API Gateway Endpoint:
+   * This command bundles your application code and the dependencies into a single `.zip` file ready for upload.
 
-Create a new HTTP API in Amazon API Gateway.
+   ```
+   zip -r lambda_final.zip app.py packages/
+   
+   ```
 
-Create a POST route at /generate that integrates with your Lambda function.
+4. **Deploy the Lambda Function**
 
-Configure CORS to allow requests from your frontend's domain.
+   * In the AWS Console, create a new **Lambda function** using the Python 3.13 runtime.
+
+   * **Permissions:** Edit its IAM Role and attach a policy that allows the `secretsmanager:GetSecretValue` action.
+
+   * **Environment Variable:** Set a variable with the Key `SECRET_NAME` and the Value `GeminiAPIKey`.
+
+   * **Handler:** Change the handler to `app.lambda_handler`.
+
+   * **Upload:** Upload the `lambda_final.zip` package you just created.
+
+5. **Expose the API**
+
+   * In **Amazon API Gateway**, create a new HTTP API.
+
+   * Create a **`POST`** route on the `/generate` path.
+
+   * Set the integration target for this route to your newly created Lambda function.
+
+   * Under the **CORS** settings for the API, configure it to allow `POST` and `OPTIONS` requests from your frontend's domain (or `*` for public access).
