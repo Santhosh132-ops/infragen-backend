@@ -1,0 +1,13 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Installed dependencies (ignore all folders)
+*/
+
+# But DO NOT ignore our source files
+!app.py
+!requirements.txt
+
+# Don't track the deployment package
+lambda_package.zip
